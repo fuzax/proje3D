@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; style-src 'self'; script-src 'self'; connect-src 'self'; img-src 'self' data:"
+    />
+    <title>Proje3D Control</title>
+    <link rel="stylesheet" href="styles.css" />
+    <script src="renderer.js" defer></script>
+  </head>
+  <body>
+    <aside class="sidebar">
+      <div class="brand"><span class="brand-icon">P</span><span>Proje<span class="accent">3D</span></span></div>
+      <div class="side-label">ESPACE DE TRAVAIL</div>
+      <button class="nav active"><span>▦</span> Tableau de bord</button>
+      <div class="sidebar-bottom">
+        <div class="side-label">CONNEXION</div>
+        <div class="connection-summary"><span id="side-dot" class="dot"></span><span id="side-status">Hors ligne</span></div>
+        <p>Les réglages restent sur cet ordinateur. La clé API n’est pas mémorisée.</p>
+        <div class="version">PROJE3D CONTROL <span>v1.0</span></div>
+      </div>
+    </aside>
+
+    <main>
+      <header class="topbar">
+        <div><div class="eyebrow">ATELIER / CONTRÔLE</div><h1>Tableau de bord</h1></div>
+        <div class="header-status"><span id="status-dot" class="dot"></span><span id="status-text">Non connecté</span></div>
+      </header>
+
+      <section class="layout">
+        <div class="column">
+          <section class="card connection-card">
+            <div class="card-heading"><div><div class="eyebrow">RÉSEAU</div><h2>Connexion imprimante</h2></div><span class="step">01</span></div>
+            <div class="form-grid">
+              <label>Protocole
+                <select id="protocol">
+                  <option value="octoprint">OctoPrint (API)</option>
+                  <option value="moonraker">Klipper / Moonraker</option>
+                  <option value="raw">G-code TCP brut</option>
+                </select>
+              </label>
+              <label>Adresse IP ou nom d’hôte<input id="host" type="text" placeholder="192.168.1.100" autocomplete="off" /></label>
+              <label>Port<input id="port" type="number" min="1" max="65535" value="80" /></label>
+              <label id="basepath-wrap">Chemin API (facultatif)<input id="basepath" type="text" placeholder="/ (par défaut)" /></label>
+              <label class="secure-option"><span>Connexion HTTPS</span><input id="https" type="checkbox" /></label>
+              <label class="wide">Clé API (si nécessaire)<input id="api-key" type="password" placeholder="Clé API / Moonraker" autocomplete="new-password" /></label>
+            </div>
+            <div class="connection-actions">
+              <button id="connect" class="button primary">Tester la connexion <span>→</span></button>
+              <span id="connection-message" class="hint">Aucune connexion active</span>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="card-heading"><div><div class="eyebrow">MOUVEMENT</div><h2>Contrôle des axes</h2></div><span class="step">02</span></div>
+            <div class="motion-panel">
+              <div class="dpad">
+                <button data-command="G91&#10;G1 Y{distance} F3000&#10;G90" data-axis="y" aria-label="Y plus">▲</button>
+                <button data-command="G91&#10;G1 X-{distance} F3000&#10;G90" data-axis="x" aria-label="X moins">◀</button>
+                <button class="home" data-command="G28">⌂<small>HOME</small></button>
+                <button data-command="G91&#10;G1 X{distance} F3000&#10;G90" data-axis="x" aria-label="X plus">▶</button>
+                <button data-command="G91&#10;G1 Y-{distance} F3000&#10;G90" data-axis="y" aria-label="Y moins">▼</button>
+              </div>
+              <div class="z-controls">
+                <div class="axis-label">AXE Z</div>
+                <button data-command="G91&#10;G1 Z{distance} F600&#10;G90" data-axis="z">＋</button>
+                <div id="z-value">0.1 mm</div>
+                <button data-command="G91&#10;G1 Z-{distance} F600&#10;G90" data-axis="z">−</button>
+                <div class="axis-label">PAS</div>
+                <select id="step-size"><option value="0.1">0.1 mm</option><option value="1">1 mm</option><option value="10">10 mm</option></select>
+              </div>
+            </div>
+            <div class="extrusion">
+              <label>Extrusion (mm)<input id="extrude-length" type="number" value="5" min="1" max="100" /></label>
+              <button data-command="M83&#10;G1 E{length} F180&#10;M82" class="button secondary">Extruder +</button>
+              <button data-command="M83&#10;G1 E-{length} F180&#10;M82" class="button secondary">Rétracter</button>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="card-heading"><div><div class="eyebrow">COMMANDES</div><h2>Console G-code</h2></div><span class="step">03</span></div>
+            <div class="console-row">
+              <input id="gcode-input" type="text" placeholder="Ex. M105" autocomplete="off" />
+              <button id="send-gcode" class="button secondary">Envoyer</button>
+            </div>
+            <pre id="console-output">Les réponses de l’imprimante apparaîtront ici.</pre>
+          </section>
+        </div>
+
+        <div class="column">
+          <section class="card telemetry">
+            <div class="card-heading"><div><div class="eyebrow">SURVEILLANCE</div><h2>Températures</h2></div><button id="refresh" class="icon-button" title="Actualiser">↻</button></div>
+            <div class="temp-grid">
+              <div class="temp"><div class="temp-title"><span class="temp-icon">◉</span> BUSE</div><div class="temp-reading"><span id="hotend-now">--</span><small>°C</small></div><div class="temp-target">Cible : <span id="hotend-target">--</span> °C</div><div class="temp-set"><input id="hotend-set" type="number" min="0" max="300" placeholder="Cible °C" /><button data-temp="hotend">Régler</button></div></div>
+              <div class="temp"><div class="temp-title"><span class="temp-icon bed">▰</span> PLATEAU</div><div class="temp-reading"><span id="bed-now">--</span><small>°C</small></div><div class="temp-target">Cible : <span id="bed-target">--</span> °C</div><div class="temp-set"><input id="bed-set" type="number" min="0" max="130" placeholder="Cible °C" /><button data-temp="bed">Régler</button></div></div>
+            </div>
+            <div class="telemetry-footer"><span id="last-update">En attente de connexion</span><button id="refresh-text">Actualiser les données</button></div>
+          </section>
+
+          <section class="card job-card">
+            <div class="card-heading"><div><div class="eyebrow">FICHIER G-CODE</div><h2>Impression</h2></div><span class="step">04</span></div>
+            <label class="dropzone" for="gcode-file"><span class="upload-icon">↑</span><strong>Choisir un fichier .gcode</strong><small>Envoi disponible avec OctoPrint ou Moonraker</small><span id="file-name" class="file-name">Aucun fichier sélectionné</span></label>
+            <input id="gcode-file" type="file" accept=".gcode,.gco,.g" hidden />
+            <div class="job-actions">
+              <button id="upload" class="button secondary" disabled>Envoyer le fichier</button>
+              <button id="start-file" class="button primary" disabled>Démarrer</button>
+            </div>
+            <div class="job-controls">
+              <button data-job="resume">▶ Reprendre</button><button data-job="pause">Ⅱ Pause</button><button data-job="cancel" class="danger">■ Annuler</button>
+            </div>
+          </section>
+
+          <section class="notice">
+            <span class="notice-icon">i</span>
+            <p><strong>Compatibilité réseau</strong><br />Une connexion Ethernet ne définit pas un protocole universel. Utilisez l’API activée sur l’imprimante, ou le port G-code TCP si le fabricant l’expose. Les protocoles propriétaires peuvent nécessiter un adaptateur dédié.</p>
+          </section>
+        </div>
+      </section>
+      <div id="toast" role="status" aria-live="polite"></div>
+    </main>
+  </body>
+</html>

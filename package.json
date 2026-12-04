@@ -1,0 +1,30 @@
+{
+  "name": "proje3d-control",
+  "version": "1.0.0",
+  "description": "Panneau de contrôle réseau pour imprimantes 3D",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron .",
+    "build:win": "electron-builder --win portable",
+    "build:win:installer": "electron-builder --win nsis"
+  },
+  "devDependencies": {
+    "electron": "^45.6.1",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "fr.proje3d.control",
+    "productName": "Proje3D Control",
+    "asar": true,
+    "files": [
+      "src/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        "nsis",
+        "portable"
+      ]
+    }
+  }
+}
