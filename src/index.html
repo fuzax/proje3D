@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; style-src 'self'; script-src 'self'; connect-src 'self'; img-src 'self' data:"
+      content="default-src 'self'; style-src 'self'; script-src 'self'; connect-src 'self'; media-src 'self' blob:; img-src 'self' data:"
     />
     <title>Proje3D Control</title>
     <link rel="stylesheet" href="styles.css" />
@@ -111,6 +111,23 @@
             <div class="job-controls">
               <button data-job="resume">▶ Reprendre</button><button data-job="pause">Ⅱ Pause</button><button data-job="cancel" class="danger">■ Annuler</button>
             </div>
+          </section>
+
+          <section class="card desktop-card">
+            <div class="card-heading"><div><div class="eyebrow">BUREAU WINDOWS</div><h2>Prendre le contrôle</h2></div><span class="step">05</span></div>
+            <div class="desktop-toolbar">
+              <select id="desktop-window" aria-label="Fenêtre à contrôler"><option value="">Chercher une fenêtre ouverte…</option></select>
+              <button id="find-windows" class="button secondary">Actualiser</button>
+            </div>
+            <div class="desktop-actions">
+              <button id="start-control" class="button primary" disabled>Prendre le contrôle</button>
+              <button id="stop-control" class="button secondary" disabled>Arrêter</button>
+              <span id="desktop-status" class="hint">Ouvre d’abord le logiciel à piloter.</span>
+            </div>
+            <div id="remote-frame" class="remote-frame" hidden>
+              <video id="remote-screen" autoplay muted playsinline></video>
+            </div>
+            <p class="desktop-help">Sélectionne une fenêtre ouverte sur ce PC. Clique dans l’aperçu pour piloter la souris ; la fenêtre Proje3D reste au premier plan. La capture vidéo ne quitte pas cet ordinateur.</p>
           </section>
 
           <section class="notice">

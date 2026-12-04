@@ -6,6 +6,9 @@ const defaults = { protocol: "octoprint", host: "", port: 80, basePath: "", apiK
 let config = { ...defaults, ...stored };
 let selectedFile = null;
 let toastTimer;
+let desktopStream = null;
+let activeMouseButton = null;
+let lastMouseMove = 0;
 
 function persist() {
   config = {
@@ -184,3 +187,116 @@ document.querySelectorAll("[data-job]").forEach((button) => {
     run(() => window.printer.job(persist(), action), "Action envoyée à l’imprimante.");
   });
 });
+
+$("#find-windows").addEventListener("click", async () => {
+  const button = $("#find-windows");
+  button.disabled = true;
+  try {
+    const sources = await window.printer.desktopControl.listWindows();
+    const select = $("#desktop-window");
+    select.replaceChildren(new Option("Choisir une fenêtre ouverte…", ""));
+    for (const source of sources) select.add(new Option(source.name, source.id));
+    $("#start-control").disabled = sources.length === 0;
+    $("#desktop-status").textContent = sources.length
+      ? `${sources.length} fenêtre${sources.length > 1 ? "s" : ""} trouvée${sources.length > 1 ? "s" : ""}`
+      : "Aucune fenêtre disponible. Ouvre le logiciel puis actualise.";
+  } catch (error) {
+    notify(error.message || "Impossible de trouver les fenêtres.", true);
+  } finally {
+    button.disabled = false;
+  }
+});
+
+$("#desktop-window").addEventListener("change", () => {
+  $("#start-control").disabled = !$("#desktop-window").value;
+});
+
+async function stopDesktopControl() {
+  if (desktopStream) {
+    desktopStream.getTracks().forEach((track) => track.stop());
+    desktopStream = null;
+  }
+  $("#remote-screen").srcObject = null;
+  $("#remote-frame").hidden = true;
+  $("#start-control").disabled = !$("#desktop-window").value;
+  $("#stop-control").disabled = true;
+  activeMouseButton = null;
+  await window.printer.desktopControl.stop();
+  $("#desktop-status").textContent = "Contrôle arrêté.";
+}
+
+$("#start-control").addEventListener("click", async () => {
+  const sourceId = $("#desktop-window").value;
+  if (!sourceId) return;
+  $("#start-control").disabled = true;
+  try {
+    const { title } = await window.printer.desktopControl.start(sourceId);
+    desktopStream = await navigator.mediaDevices.getDisplayMedia({ audio: false, video: true });
+    const video = $("#remote-screen");
+    video.srcObject = desktopStream;
+    $("#remote-frame").hidden = false;
+    $("#stop-control").disabled = false;
+    $("#desktop-status").textContent = `Contrôle actif : ${title}`;
+    desktopStream.getVideoTracks()[0].addEventListener("ended", () => {
+      if (desktopStream) stopDesktopControl().catch(() => {});
+    }, { once: true });
+  } catch (error) {
+    await window.printer.desktopControl.stop().catch(() => {});
+    $("#start-control").disabled = !$("#desktop-window").value;
+    $("#desktop-status").textContent = "Impossible de démarrer le contrôle.";
+    notify(error.message || "Impossible de capturer cette fenêtre.", true);
+  }
+});
+
+$("#stop-control").addEventListener("click", () => {
+  stopDesktopControl().catch((error) => notify(error.message, true));
+});
+
+function remoteMousePosition(event) {
+  const rect = $("#remote-screen").getBoundingClientRect();
+  return {
+    x: Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width)),
+    y: Math.max(0, Math.min(1, (event.clientY - rect.top) / rect.height))
+  };
+}
+
+function sendRemoteMouse(action, event, button = "left", wheel = 0) {
+  const point = remoteMousePosition(event);
+  window.printer.desktopControl.input({ ...point, action, button, wheel }).catch((error) => {
+    $("#desktop-status").textContent = error.message || "Le contrôle de la souris a été interrompu.";
+  });
+}
+
+function mouseButton(button) {
+  return button === 2 ? "right" : button === 1 ? "middle" : "left";
+}
+
+$("#remote-screen").addEventListener("pointerdown", (event) => {
+  event.preventDefault();
+  activeMouseButton = mouseButton(event.button);
+  $("#remote-screen").setPointerCapture(event.pointerId);
+  sendRemoteMouse("down", event, activeMouseButton);
+});
+$("#remote-screen").addEventListener("pointermove", (event) => {
+  const now = performance.now();
+  if (now - lastMouseMove < 30) return;
+  lastMouseMove = now;
+  sendRemoteMouse("move", event, activeMouseButton || "left");
+});
+$("#remote-screen").addEventListener("pointerup", (event) => {
+  if (!activeMouseButton) return;
+  event.preventDefault();
+  sendRemoteMouse("up", event, activeMouseButton);
+  activeMouseButton = null;
+});
+$("#remote-screen").addEventListener("pointercancel", (event) => {
+  if (!activeMouseButton) return;
+  sendRemoteMouse("up", event, activeMouseButton);
+  activeMouseButton = null;
+});
+$("#remote-screen").addEventListener("contextmenu", (event) => event.preventDefault());
+$("#remote-screen").addEventListener("wheel", (event) => {
+  event.preventDefault();
+  const wheel = Math.max(-1200, Math.min(1200, Math.round(-Math.sign(event.deltaY) * 120)));
+  sendRemoteMouse("wheel", event, "left", wheel);
+}, { passive: false });

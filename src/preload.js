@@ -11,5 +11,11 @@ contextBridge.exposeInMainWorld("printer", {
       name: file.name,
       bytes: await file.arrayBuffer()
     }),
-  startUploaded: (config, name) => ipcRenderer.invoke("printer:start-uploaded", { config, name })
+  startUploaded: (config, name) => ipcRenderer.invoke("printer:start-uploaded", { config, name }),
+  desktopControl: {
+    listWindows: () => ipcRenderer.invoke("desktop:list-windows"),
+    start: (sourceId) => ipcRenderer.invoke("desktop:start", sourceId),
+    stop: () => ipcRenderer.invoke("desktop:stop"),
+    input: (input) => ipcRenderer.invoke("desktop:input", input)
+  }
 });

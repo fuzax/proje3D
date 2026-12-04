@@ -95,6 +95,13 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; min-height: 50px; max-heig
 .notice { padding: 13px 15px; border: 1px solid #2d403d; border-radius: 8px; background: #101d1c; display: flex; gap: 11px; color: #91a59d; }
 .notice-icon { flex: 0 0 17px; height: 17px; border-radius: 50%; display: grid; place-items: center; background: #1d3930; color: var(--accent); font: 11px Georgia, serif; }
 .notice p { margin: 0; font-size: 10px; line-height: 1.55; }.notice strong { color: #bad6ca; font-weight: 600; }
+.desktop-toolbar { display: flex; gap: 8px; }
+.desktop-toolbar select { min-width: 0; flex: 1; }
+.desktop-toolbar .button, .desktop-actions .button { white-space: nowrap; }
+.desktop-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 11px; }
+.remote-frame { margin-top: 13px; overflow: hidden; border: 1px solid #344555; border-radius: 7px; background: #05080b; }
+.remote-frame video { display: block; width: 100%; height: auto; touch-action: none; cursor: crosshair; }
+.desktop-help { color: #8190a0; font-size: 10px; line-height: 1.5; margin: 12px 0 0; }
 #toast { position: fixed; right: 28px; bottom: 24px; padding: 12px 17px; background: #1c2a35; border: 1px solid #344656; color: #e9f1f8; border-radius: 7px; font-size: 11px; opacity: 0; transform: translateY(8px); transition: .2s; pointer-events: none; max-width: 420px; }
 #toast.show { opacity: 1; transform: translateY(0); }
 @media (max-width: 1100px) { main { padding: 24px; }.layout { grid-template-columns: 1fr; }.column { grid-template-columns: 1fr 1fr; align-items: start; }.connection-card { grid-column: 1 / -1; } }

@@ -16,6 +16,8 @@ Les fonctions disponibles incluent le test de connexion, les déplacements et le
 
 Les réglages de connexion sont enregistrés localement ; la clé API est volontairement oubliée à la fermeture de l’application.
 
+Sur Windows, la section **Prendre le contrôle** peut afficher une fenêtre déjà ouverte sur le même PC et transmettre les actions de souris (clics et molette) à cette fenêtre. L’aperçu reste local. Cela ne remplace pas un accès distant et ne prend pas en charge la saisie au clavier ; les fenêtres lancées en mode administrateur peuvent refuser les commandes.
+
 ## Lancer en développement
 
 Installer Node.js 20 ou plus récent, puis depuis le dossier du projet :
