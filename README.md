@@ -2,6 +2,10 @@
 
 Application de bureau Windows avec interface HTML pour piloter une imprimante 3D joignable sur le réseau local.
 
+## Télécharger pour Windows
+
+L’exécutable portable se trouve dans [`downloads/Proje3D.Control.1.0.0.exe`](downloads/Proje3D.Control.1.0.0.exe). Le ZIP **Code → Download ZIP** inclut ce fichier ; décompresse l’archive puis lance le `.exe`.
+
 ## Compatibilité
 
 Il n’existe pas de protocole réseau universel pour toutes les imprimantes 3D. Cette version prend en charge :
